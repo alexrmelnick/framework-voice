@@ -2,7 +2,7 @@
 
 Offline English dictation and read-aloud for GNOME on Wayland. Use the Framework logo key to dictate into the focused app or hold Shift and press it to hear selected text. The Rust service keeps Whisper and one speech synthesizer in memory. Speech processing runs on the CPU.
 
-Tested on a Framework Laptop 13 running Fedora Workstation 45 (x86-64) and GNOME 51. This is an independent project. The default shortcut uses `XF86AudioMedia`, so another keyboard with a media launcher key can work too.
+Tested on a Framework Laptop 13 Pro running Fedora Workstation 45 (x86-64) and GNOME 51. This is an independent project. The default shortcut uses `XF86AudioMedia`, so another keyboard with a media launcher key can work too.
 
 ## Install
 
