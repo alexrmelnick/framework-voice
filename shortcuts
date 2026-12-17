@@ -1,0 +1,55 @@
+#!/bin/bash
+set -eu
+schema=org.gnome.settings-daemon.plugins.media-keys
+prefix=/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/frameworkvoice
+paths=$(gsettings get "$schema" custom-keybindings)
+media=$(gsettings get "$schema" media-static)
+if [[ $1 == install ]]; then
+  [[ $media == "['XF86AudioMedia']" || $media == '@as []' ]] || { echo 'Custom media mapping detected. Leaving settings intact.'; exit 1; }
+  if [[ $media == "['XF86AudioMedia']" ]]; then
+    touch restore-media
+    gsettings set "$schema" media-static '[]'
+  fi
+elif [[ -f restore-media && $media == '@as []' ]]; then
+  gsettings set "$schema" media-static "['XF86AudioMedia']"
+fi
+# Force GNOME to refresh the launcher when its static binding changes.
+# Only cycle between equivalent disabled values, preserving custom mappings.
+if [[ -f restore-media ]]; then
+  current=$(gsettings get "$schema" media)
+  case "$current" in
+    "['']") alternate='[]' ;;
+    '@as []') alternate="['']" ;;
+    *) alternate='' ;;
+  esac
+  if [[ -n $alternate ]]; then
+    gsettings set "$schema" media "$alternate"
+    sleep 0.4
+    gsettings set "$schema" media "$current"
+    sleep 0.4
+  fi
+fi
+for action in dictate read; do
+  path=$prefix$action/
+  entry=$schema.custom-keybinding:$path
+  if [[ $1 == install ]]; then
+    key=XF86AudioMedia
+    if [[ $action == read ]]; then key='<Shift>XF86AudioMedia'; fi
+    if [[ $action == dictate && $(gsettings get "$entry" binding) == "'XF86AudioMedia'" ]]; then
+      gsettings set "$entry" binding "''"
+      sleep 0.3
+    fi
+    gsettings set "$entry" name "Offline voice $action"
+    gsettings set "$entry" command "'\"$PWD/framework-voice\" $action'"
+    gsettings set "$entry" binding "$key"
+    if [[ $paths != *"'$path'"* ]]; then
+      if [[ $paths == '@as []' || $paths == '[]' ]]; then paths="['$path']"; else paths="${paths%]}, '$path']"; fi
+    fi
+  else
+    gsettings reset-recursively "$entry"
+    paths=${paths//"'$path', "/}
+    paths=${paths//", '$path'"/}
+    paths=${paths//"'$path'"/}
+  fi
+done
+gsettings set "$schema" custom-keybindings "$paths"

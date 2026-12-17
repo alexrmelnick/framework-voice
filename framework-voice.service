@@ -1,0 +1,18 @@
+[Unit]
+Description=Framework offline speech
+PartOf=graphical-session.target
+After=graphical-session-pre.target
+StartLimitIntervalSec=60
+StartLimitBurst=3
+
+[Service]
+ExecStart=%h/.local/share/framework-voice-native/framework-voice serve
+Restart=on-failure
+RestartSec=3
+UMask=0077
+LimitCORE=0
+NoNewPrivileges=yes
+RestrictAddressFamilies=AF_UNIX AF_NETLINK
+
+[Install]
+WantedBy=graphical-session.target

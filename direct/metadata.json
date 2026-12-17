@@ -1,0 +1,7 @@
+{
+  "uuid": "framework-voice@local",
+  "name": "Framework Voice Direct Input",
+  "description": "Commit finished dictation directly to the original focused Wayland window.",
+  "shell-version": ["51"],
+  "version": 1
+}

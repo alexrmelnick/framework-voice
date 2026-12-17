@@ -1,0 +1,11 @@
+/target/
+/runtime/
+/kokoro-sdk/
+*.onnx
+*.wav
+*.pcm
+*.tar.bz2
+*.zip
+.env
+.env.*
+*.swp
